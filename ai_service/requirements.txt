@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pydantic
+google-genai
+langgraph
+pymupdf
+python-dotenv
+python-multipart
+pytest
+httpx

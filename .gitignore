@@ -1,0 +1,30 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build & cache outputs
+dist/
+build/
+.vite/
+
+# Uploads & temporary files
+uploads/
+tmp/
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+
+# Local docs (keep private / not pushed to GitHub)
+docs/
+PORTS.md

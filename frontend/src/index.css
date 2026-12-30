@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050816;
+    color: #F3F4F6;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(129, 140, 248, 0.35);
+    color: #EEF2FF;
+  }
+}
+
+.font-display {
+  font-family: 'Instrument Serif', 'Georgia', 'Times New Roman', serif;
+  font-weight: 400;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Cosmic Landing & Global Galaxy Motion Keyframes */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--badge-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--badge-rot, 0deg) + 2deg));
+  }
+}
+
+@keyframes floatSlowAlt {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--badge-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(calc(var(--badge-rot, 0deg) - 2deg));
+  }
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes galaxyDrift {
+  0%, 100% {
+    transform: scale(1.01) translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: scale(1.04) translate3d(0px, -10px, 0);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(129, 140, 248, 0.08);
+  }
+}
+
+@keyframes textShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes headlineFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-text-shimmer {
+  background-size: 220% 220%;
+  animation: textShimmer 5.5s ease-in-out infinite;
+}
+
+.animate-headline-float {
+  animation: headlineFloat 6s ease-in-out infinite;
+}
+
+.animate-float-a {
+  animation: floatSlow 5.2s ease-in-out infinite;
+}
+
+.animate-float-b {
+  animation: floatSlowAlt 6.1s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-galaxy-drift {
+  animation: galaxyDrift 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes cloudDriftLeft {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(38px, -10px, 0) scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+@keyframes cloudDriftRight {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(-42px, 8px, 0) scale(1.07);
+    opacity: 0.78;
+  }
+}
+
+.animate-cloud-left {
+  animation: cloudDriftLeft 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cloud-right {
+  animation: cloudDriftRight 17s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-twinkle {
+  animation: starTwinkle 3.6s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-a,
+  .animate-float-b,
+  .animate-fade-up,
+  .animate-galaxy-drift,
+  .animate-twinkle,
+  .animate-pulse-ring {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer components {
+  .haven-card {
+    @apply rounded-2xl border border-white/10 bg-[#0D1229]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/35 hover:shadow-[0_14px_36px_rgba(79,70,229,0.18)];
+  }
+
+  .haven-input {
+    @apply w-full rounded-xl border border-white/15 bg-[#0B1024]/90 px-4 py-2.5 text-sm text-white placeholder-[#64748B] transition-all focus:border-indigo-400 focus:ring-3 focus:ring-indigo-500/20 focus:outline-none;
+  }
+
+  .haven-btn-dark {
+    @apply inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#0B0F26] shadow-[0_6px_24px_rgba(255,255,255,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 hover:shadow-[0_10px_30px_rgba(165,180,252,0.3)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .haven-btn-outline {
+    @apply inline-flex items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#E5E7EB] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.09] active:scale-[0.98];
+  }
+
+  .haven-pill-tag {
+    @apply inline-flex items-center rounded-md border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-medium text-[#CBD5E1];
+  }
+
+  .haven-pill-indigo {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold text-indigo-200;
+  }
+
+  .haven-pill-emerald {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200;
+  }
+
+  .haven-pill-amber {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200;
+  }
+}

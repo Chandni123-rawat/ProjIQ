@@ -1,0 +1,121 @@
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27018}:27017"
+    volumes:
+      - projiq_mongo_data:/data/db
+    networks:
+      - projiq-network
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping').ok", "--quiet" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6385}:6379"
+    networks:
+      - projiq-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  ai-service:
+    build:
+      context: ./ai_service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8000"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.5-flash-lite}"
+      INTERNAL_API_KEY: "${INTERNAL_API_KEY:-}"
+      MAX_PDF_SIZE_MB: "${MAX_UPLOAD_SIZE_MB:-5}"
+      MAX_PDF_PAGES: "10"
+      ALLOWED_ORIGIN: "http://backend:5000"
+      LANGSMITH_TRACING: "${LANGSMITH_TRACING:-false}"
+      LANGSMITH_API_KEY: "${LANGSMITH_API_KEY:-}"
+      LANGSMITH_PROJECT: "${LANGSMITH_PROJECT:-projiq-ai-service}"
+    ports:
+      - "127.0.0.1:${AI_SERVICE_HOST_PORT:-8005}:8000"
+    networks:
+      - projiq-network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5000"
+      MONGODB_URI: "mongodb://mongo:27017/projiq"
+      REDIS_URL: "redis://redis:6379"
+      AI_SERVICE_URL: "http://ai-service:8000"
+      INTERNAL_API_KEY: "${INTERNAL_API_KEY:-}"
+      JWT_SECRET: "${JWT_SECRET}"
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-7d}"
+      CLIENT_ORIGIN: "http://127.0.0.1:${FRONTEND_HOST_PORT:-5176}"
+      MAX_UPLOAD_SIZE_MB: "${MAX_UPLOAD_SIZE_MB:-5}"
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-5005}:5000"
+    networks:
+      - projiq-network
+    healthcheck:
+      test: [ "CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: "http://127.0.0.1:${BACKEND_HOST_PORT:-5005}/api"
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      VITE_PORT: "5176"
+      VITE_HOST: "0.0.0.0"
+    ports:
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-5176}:5176"
+    networks:
+      - projiq-network
+    healthcheck:
+      test: [ "CMD", "node", "-e", "fetch('http://127.0.0.1:5176/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  projiq_mongo_data:
+
+networks:
+  projiq-network:
+    driver: bridge

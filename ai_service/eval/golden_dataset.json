@@ -1,0 +1,62 @@
+[
+  {
+    "id": "golden-campus-cart",
+    "project": {
+      "name": "CampusCart",
+      "description": "Student marketplace for second-hand textbooks and electronics.",
+      "tech_stack": ["React", "Node.js", "Express", "MongoDB", "JWT"],
+      "features": [
+        "JWT authentication for buyers and sellers",
+        "Atomic item reservation preventing double-booking"
+      ]
+    },
+    "category": "Backend Implementation",
+    "expected_node": "backend_node",
+    "expected_keywords": ["JWT", "Express", "MongoDB", "reservation"],
+    "forbidden_keywords": ["Kubernetes", "Kafka", "GraphQL"],
+    "sample_questions": [
+      "How did you implement the atomic item reservation flow in Express and MongoDB so two concurrent requests cannot reserve the same textbook?",
+      "How does your Express middleware verify listing ownership after validating the JWT?"
+    ]
+  },
+  {
+    "id": "golden-pulse-watch",
+    "project": {
+      "name": "PulseWatch",
+      "description": "API uptime and latency monitor polling registered HTTP endpoints.",
+      "tech_stack": ["Python", "FastAPI", "PostgreSQL", "Redis"],
+      "features": [
+        "Redis-backed job queue for periodic HTTP probes",
+        "24-hour p95 latency calculation in PostgreSQL"
+      ]
+    },
+    "category": "Technical Fundamentals",
+    "expected_node": "fundamentals_node",
+    "expected_keywords": ["FastAPI", "PostgreSQL", "Redis", "p95"],
+    "forbidden_keywords": ["DynamoDB", "Elasticsearch"],
+    "sample_questions": [
+      "What happens to the Python event loop if a blocking synchronous PostgreSQL query runs inside an async def FastAPI route?",
+      "Why is p95 latency more informative than mean latency for API uptime monitoring?"
+    ]
+  },
+  {
+    "id": "golden-sync-board",
+    "project": {
+      "name": "SyncBoard",
+      "description": "Real-time study group Kanban board.",
+      "tech_stack": ["React", "Node.js", "Socket.IO", "MongoDB"],
+      "features": [
+        "Room-based WebSocket channels per study board",
+        "Optimistic UI updates on card movement"
+      ]
+    },
+    "category": "System Architecture",
+    "expected_node": "architecture_node",
+    "expected_keywords": ["Socket.IO", "MongoDB", "Hypothetical Improvement"],
+    "forbidden_keywords": ["Cassandra", "gRPC"],
+    "sample_questions": [
+      "Why do in-memory Socket.IO rooms break when scaling SyncBoard behind multiple Node.js instances?",
+      "[Hypothetical Improvement] How would you introduce a Redis Pub/Sub adapter so clients on different Node.js servers receive live board updates?"
+    ]
+  }
+]
