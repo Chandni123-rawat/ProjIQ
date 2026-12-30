@@ -1,3 +1,4 @@
+import logging
 import time
 from typing import Iterator, TypeVar
 from google import genai
@@ -5,6 +6,8 @@ from google.genai import types
 from pydantic import BaseModel
 from app.config import settings
 from app.services.tracing import trace_ai_operation
+
+logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -99,6 +102,7 @@ def stream_structured_chunks(
 
         buffer: list[str] = []
         chunk_count = 0
+        stream_failed = False
         for attempt in range(1, MAX_TRANSIENT_RETRIES + 1):
             try:
                 stream = client.models.generate_content_stream(
@@ -107,7 +111,10 @@ def stream_structured_chunks(
                     config=config,
                 )
                 for chunk in stream:
-                    text = chunk.text or ""
+                    try:
+                        text = chunk.text or ""
+                    except Exception:
+                        text = ""
                     if text:
                         chunk_count += 1
                         buffer.append(text)
@@ -121,12 +128,33 @@ def stream_structured_chunks(
                 ):
                     time.sleep(1.5 * attempt)
                     continue
-                raise
+                logger.warning(
+                    "Gemini stream interrupted after %d chunks (%s: %s); falling back to non-streaming generation.",
+                    chunk_count,
+                    type(exc).__name__,
+                    exc,
+                )
+                stream_failed = True
+                break
 
         trace_meta["chunk_count"] = chunk_count
-        full_text = "".join(buffer).strip()
-        if not full_text:
-            raise ValueError("Gemini stream completed with empty output.")
+        if not stream_failed:
+            full_text = "".join(buffer).strip()
+            if full_text:
+                try:
+                    validated = schema_model.model_validate_json(full_text)
+                    yield "", validated
+                    return
+                except Exception as exc:
+                    logger.warning(
+                        "Streamed JSON validation failed (%s); falling back to non-streaming generation.",
+                        type(exc).__name__,
+                    )
+            else:
+                logger.warning(
+                    "Gemini stream completed with empty output; falling back to non-streaming generation."
+                )
 
-        validated = schema_model.model_validate_json(full_text)
+        trace_meta["fallback_used"] = True
+        validated = generate_structured(system_instruction, user_prompt, schema_model)
         yield "", validated
